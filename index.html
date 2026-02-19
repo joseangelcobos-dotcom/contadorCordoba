@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Comercial - Córdoba</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --bg-deep: #0a0e14;
+        --bg-card: #141b26;
+        --corporate-blue: #0056b3; 
+        --soft-blue: #3a86ff;
+        --success-green: #22c55e;
+        --text-main: #ffffff;
+        --text-dim: #94a3b8;
+        --border: #2d3748;
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background-color: var(--bg-deep);
+        color: var(--text-main);
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .dashboard-container {
+        display: grid;
+        grid-template-columns: 1.2fr 2.3fr 1.5fr;
+        gap: 15px;
+        padding: 20px;
+        flex-grow: 1;
+        height: calc(100vh - 40px);
+    }
+
+    .card {
+        background: var(--bg-card);
+        border-radius: 20px;
+        padding: 25px;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        position: relative;
+    }
+
+    .title-section {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--soft-blue);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 15px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+    }
+
+    /* Animación para el ranking */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .goal-reached .team-val, .goal-reached .team-name,
+    .goal-reached .big-number, .goal-reached .main-title {
+        color: var(--success-green) !important;
+        -webkit-text-fill-color: var(--success-green) !important;
+    }
+    .goal-reached .progress-fill {
+        background: var(--success-green) !important;
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.4) !important;
+    }
+
+    #ranking-list { overflow-y: auto; }
+    .ranking-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 15px; background: rgba(255,255,255,0.03);
+        border-radius: 10px; margin-bottom: 8px; border: 1px solid transparent;
+        animation: fadeIn 0.4s ease forwards;
+    }
+    .ranking-item:nth-child(1) { 
+        background: linear-gradient(90deg, rgba(0, 86, 179, 0.3), rgba(20, 27, 38, 1)); 
+        border: 1px solid var(--corporate-blue);
+    }
+    .name { font-weight: 500; font-size: 1rem; color: var(--text-dim); }
+    .val { font-weight: 800; color: var(--text-main); font-size: 1.2rem; }
+
+    .center-card {  align-items: center; text-align: center; }
+    .main-title { font-size: 2.8rem; font-weight: 800; margin: 0; }
+    .big-number { 
+        font-size: 13rem; font-weight: 900; line-height: 0.8; margin: 10px 0;
+        background: linear-gradient(to bottom, #fff, #94a3b8);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    
+    .progress-box { width: 90%; }
+    .progress-bg { 
+        background: #0a0e14; height: 24px; border-radius: 12px; 
+        overflow: hidden; margin: 10px 0; border: 1px solid var(--border);
+    }
+    .progress-fill { 
+        background: linear-gradient(90deg, var(--corporate-blue), var(--soft-blue), #60a5fa); 
+        height: 100%; width: 0%; transition: width 1.5s ease-in-out;
+    }
+
+    .goal-display {
+        padding: 10px 30px; background: rgba(58, 134, 255, 0.1);
+        border-radius: 15px; border: 2px dashed var(--soft-blue); display: inline-block;
+    }
+    .goal-value { font-size: 2.8rem; font-weight: 900; color: #fff; margin-left: 10px; }
+
+    /* Ajuste para 2 equipos para que ocupen mejor el espacio */
+    .teams-grid { 
+        display: grid; 
+        grid-template-columns: 1fr; 
+        gap: 20px; 
+        overflow-y: auto;
+        height: 100%;
+        justify-content: center;
+    }
+    .team-unit { 
+        padding: 30px 18px; 
+        background: rgba(255,255,255,0.02);
+        border-radius: 15px; 
+        border: 1px solid rgba(255,255,255,0.05);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .team-name { font-size: 1rem; font-weight: 800; color: var(--text-dim); margin-bottom: 5px; }
+    .team-val { font-size: 4.5rem; font-weight: 900; color: var(--text-main); line-height: 1; margin-bottom: 15px; }
+    
+    .team-meta { 
+        font-size: 0.9rem; 
+        font-weight: 700; 
+        color: var(--soft-blue); 
+        margin-top: 15px; 
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .team-meta span { color: #fff; font-size: 1.6rem; font-weight: 900; margin-left: 6px; }
+    
+    .small-bar { height: 12px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="card">
+        <div class="title-section">Ranking Córdoba</div>
+        <div id="ranking-list"></div>
+    </div>
+
+    <div id="container-total" class="card center-card">
+        <img src="banner Selectra.jpg" alt="Selectra Logo" style="width: 320px; margin-bottom: 20px; border-radius: 30px;">
+        <h1 class="main-title">CÓRDOBA TOTAL</h1>
+        <div class="big-number" id="total-val">0</div>
+        
+        <div class="progress-box">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; font-weight: 800;">
+                <span style="font-size: 0.9rem; color: var(--text-dim);">RENDIMIENTO GLOBAL</span>
+                <span id="percent-total" style="font-size: 2rem; color: var(--soft-blue);">0%</span>
+            </div>
+            <div class="progress-bg">
+                <div id="bar-total" class="progress-fill"></div>
+            </div>
+            <div class="goal-display">
+                <span style="color: var(--text-dim); font-weight: 600;">OBJETIVO:</span>
+                <span class="goal-value" id="goal-total">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="title-section">Equipos</div>
+        <div class="teams-grid">
+            <div id="unit-c1" class="team-unit">
+                <span class="team-name">CÓRDOBA 1</span>
+                <span class="team-val" id="c1-val">0</span>
+                <div class="progress-bg small-bar"><div id="bar-c1" class="progress-fill"></div></div>
+                <div class="team-meta">OBJETIVO: <span id="goal-c1">0</span></div>
+            </div>
+            <div id="unit-c2" class="team-unit">
+                <span class="team-name">CÓRDOBA 2</span>
+                <span class="team-val" id="c2-val">0</span>
+                <div class="progress-bg small-bar"><div id="bar-c2" class="progress-fill"></div></div>
+                <div class="team-meta">OBJETIVO: <span id="goal-c2">0</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// RECUERDA: Cambiar el ID del Sheet por el de Córdoba
+const sheetID = '1fKjw3UZPj0kZeWvOZP6EjhlMPIsGmLignP-yApkexo8'; 
+const url = `https://docs.google.com/spreadsheets/d/${sheetID}/export?format=csv&gid=0`;
+
+let lastRankingData = "";
+
+async function updateDashboard() {
+    try {
+        const response = await fetch(url + '&t=' + new Date().getTime());
+        if (!response.ok) return;
+
+        const csv = await response.text();
+        const rows = csv.split(/\r?\n/).map(row => row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/));
+
+        if (rows.length < 2) return;
+
+        const sumRange = (startRow, endRow) => {
+            let total = 0;
+            for (let i = startRow - 1; i <= endRow - 1; i++) {
+                if (rows[i]) {
+                    total += parseInt(rows[i][2]) || 0;
+                }
+            }
+            return total;
+        };
+
+        // Rangos para Córdoba (Equipo 1 y Equipo 2)
+        const totalC1 = sumRange(2, 20);
+        const totalC2 = sumRange(21, 41);
+
+        // Lógica de Ranking (Solo los comerciales de los 2 primeros equipos: fila 1 a 41)
+        let comerciales = [];
+        for(let i = 1; i < 41; i++) {
+            if (!rows[i]) continue;
+            let nombre = rows[i][1] ? rows[i][1].replace(/"/g, "").trim() : "";
+            let valor = parseInt(rows[i][2]) || 0;
+            if(nombre !== "" && nombre !== "COMERCIALES") {
+                comerciales.push({ nombre, valor });
+            }
+        }
+        comerciales.sort((a, b) => b.valor - a.valor);
+
+        // Actualizar ranking con transición solo si cambian los datos
+        const currentRankingData = JSON.stringify(comerciales.slice(0, 20));
+        if (currentRankingData !== lastRankingData) {
+            let rankingHtml = '';
+            comerciales.slice(0, 20).forEach((c, index) => {
+                rankingHtml += `<div class="ranking-item" style="animation-delay: ${index * 0.05}s">
+                    <span class="name">#${index+1} ${c.nombre}</span>
+                    <span class="val">${c.valor}</span>
+                </div>`;
+            });
+            document.getElementById('ranking-list').innerHTML = rankingHtml;
+            lastRankingData = currentRankingData;
+        }
+
+        // Córdoba TOTAL
+        const globalTotal = totalC1 + totalC2;
+        const globalGoal = parseInt(rows[1][7]) || 1; // H2
+        
+        document.getElementById('total-val').innerText = globalTotal;
+        document.getElementById('goal-total').innerText = globalGoal;
+        document.getElementById('bar-total').style.width = Math.min((globalTotal/globalGoal)*100, 100) + '%';
+        document.getElementById('percent-total').innerText = Math.round((globalTotal/globalGoal)*100) + '%';
+        
+        if (globalTotal >= globalGoal) document.getElementById('container-total').classList.add('goal-reached');
+        else document.getElementById('container-total').classList.remove('goal-reached');
+
+        // Función para actualizar los 2 equipos
+        const updateTeamUI = (id, currentVal, goalRowIdx) => {
+            const goal = parseInt(rows[goalRowIdx][7]) || 1; 
+            document.getElementById(`${id}-val`).innerText = currentVal;
+            document.getElementById(`goal-${id}`).innerText = goal;
+            document.getElementById(`bar-${id}`).style.width = Math.min((currentVal/goal)*100, 100) + '%';
+            
+            if (currentVal >= goal) document.getElementById(`unit-${id}`).classList.add('goal-reached');
+            else document.getElementById(`unit-${id}`).classList.remove('goal-reached');
+        };
+
+        updateTeamUI('c1', totalC1, 2); // Córdoba 1 -> H3 (índice 2)
+        updateTeamUI('c2', totalC2, 3); // Córdoba 2 -> H4 (índice 3)
+
+    } catch (e) { console.error(e); }
+}
+
+setInterval(updateDashboard, 3000);
+updateDashboard();
+</script>
+</body>
+</html>
